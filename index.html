@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ระบบตรวจสอบเงินเดือนพนักงาน</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
+      background: #f4f6f8;
+      padding: 20px;
+      margin: 0;
+      color: #202124;
+    }
+    .card {
+      max-width: 480px;
+      margin: 20px auto;
+      background: #fff;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    }
+    h3 {
+      margin-top: 0;
+      margin-bottom: 14px;
+    }
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      margin: 6px 0 14px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      box-sizing: border-box;
+      font-size: 15px;
+    }
+    button {
+      width: 100%;
+      padding: 11px;
+      background: #1a73e8;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #1557b0;
+    }
+    button:disabled {
+      background: #9aa0a6;
+      cursor: not-allowed;
+    }
+    .btn-secondary {
+      background: #eef3fe;
+      color: #1a73e8;
+      margin-top: 8px;
+      font-weight: bold;
+    }
+    .btn-secondary:hover {
+      background: #dce7fd;
+    }
+    .link-row {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 14px;
+      font-size: 14px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .link-btn {
+      background: none;
+      color: #1a73e8;
+      padding: 0;
+      width: auto;
+      font-size: 14px;
+      text-decoration: underline;
+    }
+    .link-btn:hover {
+      background: none;
+      color: #1557b0;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      padding: 7px 0;
+      border-bottom: 1px solid #eee;
+      font-size: 14px;
+    }
+    .net {
+      font-size: 18px;
+      font-weight: bold;
+      color: #188038;
+      border-top: 2px solid #333;
+      border-bottom: none;
+      margin-top: 10px;
+      padding-top: 10px;
+    }
+    .error {
+      color: #d93025;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+    .success {
+      color: #188038;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+    .tab-group {
+      display: flex;
+      gap: 6px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      flex: 1;
+      min-width: 95px;
+      padding: 8px 6px;
+      font-size: 13px;
+      background: #f1f3f4;
+      color: #3c4043;
+      border-radius: 6px;
+    }
+    .tab-btn:hover {
+      background: #e8eaed;
+    }
+    .tab-btn.active {
+      background: #1a73e8;
+      color: #fff;
+      font-weight: bold;
+    }
+    .detail-box {
+      margin-top: 10px;
+      background: #f8f9fa;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 13px;
+    }
+    .detail-item {
+      padding: 7px 0;
+      border-bottom: 1px dashed #dadce0;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .detail-item:last-child {
+      border-bottom: none;
+    }
+    .sub-note {
+      color: #5f6368;
+      font-size: 12px;
+      margin-top: 2px;
+    }
+    .badge-late {
+      color: #c5221f;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+    .badge-ot {
+      color: #137333;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+    .badge-deduct {
+      color: #c5221f;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <!-- หน้าเข้าสู่ระบบ -->
+  <div class="card" id="loginBox">
+    <h3>เข้าสู่ระบบตรวจสอบเงินเดือน</h3>
+    <div class="error" id="loginErr"></div>
+    <label for="loginUser">Username</label>
+    <input type="text" id="loginUser" placeholder="กรอกชื่อผู้ใช้">
+    <label for="loginPass">Password</label>
+    <input type="password" id="loginPass" placeholder="กรอกรหัสผ่าน">
+    <button type="button" id="btnLogin" onclick="handleLogin()">เข้าสู่ระบบ</button>
+
+    <div class="link-row">
+      <button type="button" class="link-btn" onclick="switchView('registerBox')">ยังไม่เคยสมัคร? สมัครใช้งาน</button>
+      <button type="button" class="link-btn" onclick="switchView('forgotBox')">ลืมรหัสผ่าน?</button>
+    </div>
+  </div>
+
+  <!-- หน้าสมัครใช้งาน -->
+  <div class="card" id="registerBox" style="display:none;">
+    <h3>สมัครใช้งานระบบ</h3>
+    <div class="error" id="regErr"></div>
+    <div class="success" id="regOk"></div>
+    <label for="regNick">ชื่อเล่น (ตรงกับทะเบียนพนักงาน)</label>
+    <input type="text" id="regNick" placeholder="เช่น อั้น, อุ้ย, ผม">
+    <label for="regIdCard">เลขที่บัตรประชาชน</label>
+    <input type="text" id="regIdCard" placeholder="กรอกเลขบัตรประชาชน 13 หลัก">
+    <label for="regUser">ตั้ง Username</label>
+    <input type="text" id="regUser" placeholder="ตั้งชื่อผู้ใช้สำหรับเข้าสู่ระบบ">
+    <label for="regPass">ตั้ง Password</label>
+    <input type="password" id="regPass" placeholder="อย่างน้อย 4 ตัวอักษร">
+    <button type="button" id="btnReg" onclick="handleRegister()">ยืนยันสมัครใช้งาน</button>
+    <button type="button" class="btn-secondary" onclick="switchView('loginBox')">กลับไปหน้าเข้าสู่ระบบ</button>
+  </div>
+
+  <!-- หน้าลืมรหัสผ่าน -->
+  <div class="card" id="forgotBox" style="display:none;">
+    <h3>ลืมรหัสผ่าน / ตั้งรหัสผ่านใหม่</h3>
+    <div class="error" id="forgotErr"></div>
+    <div class="success" id="forgotOk"></div>
+    <label for="forgotUser">Username เดิม</label>
+    <input type="text" id="forgotUser" placeholder="กรอก Username ของคุณ">
+    <label for="forgotNick">ชื่อเล่น</label>
+    <input type="text" id="forgotNick" placeholder="เช่น อั้น, อุ้ย, ผม">
+    <label for="forgotIdCard">เลขที่บัตรประชาชน</label>
+    <input type="text" id="forgotIdCard" placeholder="กรอกเลขบัตรประชาชน 13 หลัก">
+    <label for="forgotNewPass">รหัสผ่านใหม่</label>
+    <input type="password" id="forgotNewPass" placeholder="อย่างน้อย 4 ตัวอักษร">
+    <button type="button" id="btnForgot" onclick="handleReset()">บันทึกรหัสผ่านใหม่</button>
+    <button type="button" class="btn-secondary" onclick="switchView('loginBox')">กลับไปหน้าเข้าสู่ระบบ</button>
+  </div>
+
+  <!-- หน้าแสดงสลิปเงินเดือน -->
+  <div class="card" id="resultBox" style="display:none;"></div>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbzRfx7JdCTfCciWzNlO5D_mjlhKzWTSXt-XYBdyzDf1G8KAtDKADjXKN096CxXII-UN/exec';
+    let currentRecords = [];
+
+    async function callApi(payload) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
+
+    function switchView(targetId) {
+      ['loginBox', 'registerBox', 'forgotBox', 'resultBox'].forEach(id => {
+        document.getElementById(id).style.display = (id === targetId) ? 'block' : 'none';
+      });
+      ['loginErr', 'regErr', 'regOk', 'forgotErr', 'forgotOk'].forEach(id => {
+        document.getElementById(id).innerText = '';
+      });
+    }
+
+    async function handleLogin() {
+      const username = document.getElementById('loginUser').value;
+      const password = document.getElementById('loginPass').value;
+      const btn = document.getElementById('btnLogin');
+      document.getElementById('loginErr').innerText = '';
+      btn.disabled = true;
+      btn.innerText = 'กำลังตรวจสอบ...';
+
+      try {
+        const res = await callApi({ action: 'login', username, password });
+        if (!res.success) {
+          document.getElementById('loginErr').innerText = res.message || 'เข้าสู่ระบบไม่สำเร็จ';
+          return;
+        }
+        currentRecords = res.records || [];
+        renderSlip();
+      } catch (err) {
+        document.getElementById('loginErr').innerText = 'เชื่อมต่อระบบไม่ได้: ' + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'เข้าสู่ระบบ';
+      }
+    }
+
+    async function handleRegister() {
+      const payload = {
+        action: 'register',
+        nickname: document.getElementById('regNick').value,
+        idCard: document.getElementById('regIdCard').value,
+        username: document.getElementById('regUser').value,
+        password: document.getElementById('regPass').value
+      };
+      const btn = document.getElementById('btnReg');
+      document.getElementById('regErr').innerText = '';
+      document.getElementById('regOk').innerText = '';
+      btn.disabled = true;
+      btn.innerText = 'กำลังบันทึก...';
+
+      try {
+        const res = await callApi(payload);
+        if (res.success) {
+          document.getElementById('regOk').innerText = res.message;
+          document.getElementById('regNick').value = '';
+          document.getElementById('regIdCard').value = '';
+          document.getElementById('regUser').value = '';
+          document.getElementById('regPass').value = '';
+        } else {
+          document.getElementById('regErr').innerText = res.message || 'สมัครใช้งานไม่สำเร็จ';
+        }
+      } catch (err) {
+        document.getElementById('regErr').innerText = 'เชื่อมต่อระบบไม่ได้: ' + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'ยืนยันสมัครใช้งาน';
+      }
+    }
+
+    async function handleReset() {
+      const payload = {
+        action: 'resetPassword',
+        username: document.getElementById('forgotUser').value,
+        nickname: document.getElementById('forgotNick').value,
+        idCard: document.getElementById('forgotIdCard').value,
+        newPassword: document.getElementById('forgotNewPass').value
+      };
+      const btn = document.getElementById('btnForgot');
+      document.getElementById('forgotErr').innerText = '';
+      document.getElementById('forgotOk').innerText = '';
+      btn.disabled = true;
+      btn.innerText = 'กำลังอัปเดต...';
+
+      try {
+        const res = await callApi(payload);
+        if (res.success) {
+          document.getElementById('forgotOk').innerText = res.message;
+          document.getElementById('forgotUser').value = '';
+          document.getElementById('forgotNick').value = '';
+          document.getElementById('forgotIdCard').value = '';
+          document.getElementById('forgotNewPass').value = '';
+        } else {
+          document.getElementById('forgotErr').innerText = res.message || 'รีเซ็ตรหัสผ่านไม่สำเร็จ';
+        }
+      } catch (err) {
+        document.getElementById('forgotErr').innerText = 'เชื่อมต่อระบบไม่ได้: ' + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'บันทึกรหัสผ่านใหม่';
+      }
+    }
+
+    function formatNum(num) {
+      return Number(num || 0).toLocaleString('th-TH');
+    }
+
+    function renderSlip() {
+      switchView('resultBox');
+      const box = document.getElementById('resultBox');
+
+      if (!currentRecords.length) {
+        box.innerHTML = '<p>ไม่พบข้อมูลเงินเดือนในรอบปัจจุบัน</p><button type="button" onclick="location.reload()">ออกจากระบบ</button>';
+        return;
+      }
+
+      box.innerHTML = currentRecords.map((r, idx) => {
+        const att = r.attendance || { lateList: [], otList: [], totalLateMin: 0, totalOtMin: 0 };
+        const ded = r.deductionDetails || { items: [], totalTableDeduct: 0 };
+        return `
+          <div id="slip-card-${idx}">
+            <h3>สลิปเงินเดือน (${r.nickname})</h3>
+            <p style="color:#666;font-size:13px;margin-top:-6px;">${r.period || ''}</p>
+            <div class="row"><span>ชื่อ-สกุล</span><span>${r.fullName || '-'}</span></div>
+            <div class="row"><span>ค่าจ้างปกติ</span><span>${r.wage || '0'}</span></div>
+            <div class="row"><span>ค่าล่วงเวลา (OT)</span><span>${r.ot || '0'}</span></div>
+            <div class="row"><span>วันหยุด / เงินได้อื่นๆ</span><span>${r.holidayPay || '0'} / ${r.otherIncome || '0'}</span></div>
+            <div class="row"><span>รวมเงินได้</span><span>${r.totalIncome || '0'}</span></div>
+            <div class="row"><span>รวมรายการหัก</span><span>-${r.totalDeduct || '0'}</span></div>
+            <div class="row net"><span>เงินได้สุทธิ</span><span>${r.netPay || '0'} บาท</span></div>
+
+            <div class="tab-group">
+              <button type="button" class="tab-btn" id="tab-${idx}-late" onclick="toggleDetail(${idx}, 'late')">ดูมาสาย (${att.lateList.length} วัน)</button>
+              <button type="button" class="tab-btn" id="tab-${idx}-ot" onclick="toggleDetail(${idx}, 'ot')">ดูทำโอที (${att.otList.length} วัน)</button>
+              <button type="button" class="tab-btn" id="tab-${idx}-deduct" onclick="toggleDetail(${idx}, 'deduct')">ดูรายการหัก (${ded.items.length})</button>
+            </div>
+            <div id="detail-${idx}" style="display:none;"></div>
+          </div>
+        `;
+      }).join('<hr>') + '<br><button type="button" onclick="location.reload()">ออกจากระบบ</button>';
+    }
+
+    function toggleDetail(idx, type) {
+      const rec = currentRecords[idx];
+      const att = rec.attendance || { lateList: [], otList: [], totalLateMin: 0, totalOtMin: 0 };
+      const ded = rec.deductionDetails || { items: [], totalTableDeduct: 0 };
+      const box = document.getElementById(`detail-${idx}`);
+      const allTabs = ['late', 'ot', 'deduct'].map(t => document.getElementById(`tab-${idx}-${t}`));
+      const clickedTab = document.getElementById(`tab-${idx}-${type}`);
+
+      const isAlreadyOpen = box.style.display === 'block' && box.dataset.activeType === type;
+      allTabs.forEach(btn => btn && btn.classList.remove('active'));
+
+      if (isAlreadyOpen) {
+        box.style.display = 'none';
+        box.dataset.activeType = '';
+        return;
+      }
+
+      clickedTab.classList.add('active');
+      box.style.display = 'block';
+      box.dataset.activeType = type;
+
+      if (type === 'late') {
+        if (!att.lateList.length) {
+          box.innerHTML = '<div class="detail-box">ไม่พบประวัติการมาสายในรอบนี้</div>';
+          return;
+        }
+        box.innerHTML = `
+          <div class="detail-box">
+            <strong>ประวัติมาสาย (รวม ${att.totalLateMin} นาที)</strong>
+            ${att.lateList.map(item => `
+              <div class="detail-item">
+                <span>วันที่ ${item.date} (เข้า ${item.timeIn})</span>
+                <span class="badge-late">สาย ${item.minutes} นาที</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      if (type === 'ot') {
+        if (!att.otList.length) {
+          box.innerHTML = '<div class="detail-box">ไม่พบประวัติการทำโอทีในรอบนี้</div>';
+          return;
+        }
+        box.innerHTML = `
+          <div class="detail-box">
+            <strong>ประวัติทำโอที (รวม ${att.totalOtMin} นาที)</strong>
+            ${att.otList.map(item => `
+              <div class="detail-item">
+                <span>วันที่ ${item.date} (ออก ${item.timeOut})</span>
+                <span class="badge-ot">OT ${item.minutes} นาที</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      if (type === 'deduct') {
+        const tableRowsHtml = ded.items.length
+          ? ded.items.map(item => `
+              <div class="detail-item">
+                <div>
+                  <div><strong>${item.item}</strong> — วันที่ ${item.date}</div>
+                  ${item.remark ? `<div class="sub-note">${item.remark}</div>` : ''}
+                </div>
+                <span class="badge-deduct">-${formatNum(item.amount)} บาท</span>
+              </div>
+            `).join('')
+          : '<div class="detail-item"><span>ไม่พบรายการหักในตารางหักช่วงรอบนี้</span><span>0 บาท</span></div>';
+
+        box.innerHTML = `
+          <div class="detail-box">
+            <strong>รายละเอียดรายการหักจากตารางหัก (รวม ${formatNum(ded.totalTableDeduct)} บาท)</strong>
+            ${tableRowsHtml}
+            <div style="margin-top:10px;padding-top:8px;border-top:1px solid #dadce0;">
+              <strong>สรุปรายการหักในใบเงินเดือน</strong>
+              <div class="detail-item"><span>ลากิจไม่รับค่าจ้าง</span><span>${rec.deductLeave || '0'} บาท</span></div>
+              <div class="detail-item"><span>หักอื่นๆ</span><span>${rec.deductOther || '0'} บาท</span></div>
+              <div class="detail-item"><strong>รวมรายการหักทั้งหมด</strong><strong>${rec.totalDeduct || '0'} บาท</strong></div>
+            </div>
+          </div>
+        `;
+      }
+    }
+  </script>
+</body>
+</html>
