@@ -29,7 +29,8 @@
       font-size: 14px;
       font-weight: 500;
     }
-    input {
+    input[type="text"],
+    input[type="password"] {
       width: 100%;
       padding: 10px 12px;
       margin: 6px 0 14px;
@@ -37,6 +38,26 @@
       border-radius: 6px;
       box-sizing: border-box;
       font-size: 15px;
+    }
+    .remember-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      font-size: 14px;
+    }
+    .remember-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .remember-label input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      cursor: pointer;
     }
     button {
       width: 100%;
@@ -63,6 +84,40 @@
     }
     .btn-secondary:hover {
       background: #dce7fd;
+    }
+    .btn-logout {
+      background: #fce8e6;
+      color: #c5221f;
+      margin-top: 16px;
+      font-weight: bold;
+    }
+    .btn-logout:hover {
+      background: #fad2cf;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #eee;
+    }
+    .topbar-user {
+      font-size: 13px;
+      color: #5f6368;
+    }
+    .btn-logout-sm {
+      width: auto;
+      padding: 6px 12px;
+      font-size: 13px;
+      background: #fce8e6;
+      color: #c5221f;
+      border-radius: 6px;
+      font-weight: bold;
+    }
+    .btn-logout-sm:hover {
+      background: #fad2cf;
     }
     .link-row {
       display: flex;
@@ -182,6 +237,14 @@
     <input type="text" id="loginUser" placeholder="กรอกชื่อผู้ใช้">
     <label for="loginPass">Password</label>
     <input type="password" id="loginPass" placeholder="กรอกรหัสผ่าน">
+
+    <div class="remember-row">
+      <label class="remember-label" for="rememberMe">
+        <input type="checkbox" id="rememberMe">
+        <span>จำไว้ในระบบ</span>
+      </label>
+    </div>
+
     <button type="button" id="btnLogin" onclick="handleLogin()">เข้าสู่ระบบ</button>
 
     <div class="link-row">
@@ -229,7 +292,9 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbzRfx7JdCTfCciWzNlO5D_mjlhKzWTSXt-XYBdyzDf1G8KAtDKADjXKN096CxXII-UN/exec';
+    const STORAGE_KEY = 'pk_payroll_remember_v1';
     let currentRecords = [];
+    let currentUserInfo = null;
 
     async function callApi(payload) {
       const res = await fetch(API_URL, {
@@ -238,6 +303,52 @@
         body: JSON.stringify(payload)
       });
       return await res.json();
+    }
+
+    function saveRememberedLogin(username, password, remember) {
+      try {
+        if (remember) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            username: username,
+            password: password,
+            remember: true
+          }));
+          sessionStorage.removeItem(STORAGE_KEY);
+        } else {
+          localStorage.removeItem(STORAGE_KEY);
+          sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
+            username: username,
+            remember: false
+          }));
+        }
+      } catch (e) {}
+    }
+
+    function loadRememberedLogin() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || sessionStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function clearSavedCredentials() {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+        sessionStorage.removeItem(STORAGE_KEY);
+      } catch (e) {}
+    }
+
+    function handleLogout() {
+      currentRecords = [];
+      currentUserInfo = null;
+      clearSavedCredentials();
+      document.getElementById('loginUser').value = '';
+      document.getElementById('loginPass').value = '';
+      document.getElementById('rememberMe').checked = false;
+      switchView('loginBox');
     }
 
     function switchView(targetId) {
@@ -249,21 +360,31 @@
       });
     }
 
-    async function handleLogin() {
-      const username = document.getElementById('loginUser').value;
-      const password = document.getElementById('loginPass').value;
+    async function performLogin(username, password, remember, isAutoLogin = false) {
       const btn = document.getElementById('btnLogin');
       document.getElementById('loginErr').innerText = '';
       btn.disabled = true;
-      btn.innerText = 'กำลังตรวจสอบ...';
+      btn.innerText = isAutoLogin ? 'กำลังเข้าสู่ระบบอัตโนมัติ...' : 'กำลังตรวจสอบ...';
 
       try {
         const res = await callApi({ action: 'login', username, password });
         if (!res.success) {
+          if (isAutoLogin) {
+            clearSavedCredentials();
+            document.getElementById('loginUser').value = username || '';
+            document.getElementById('rememberMe').checked = !!remember;
+          }
           document.getElementById('loginErr').innerText = res.message || 'เข้าสู่ระบบไม่สำเร็จ';
           return;
         }
+
+        saveRememberedLogin(username, password, remember);
         currentRecords = res.records || [];
+        currentUserInfo = {
+          user: res.user || username,
+          nickname: res.nickname || '',
+          role: res.role || 'staff'
+        };
         renderSlip();
       } catch (err) {
         document.getElementById('loginErr').innerText = 'เชื่อมต่อระบบไม่ได้: ' + err.message;
@@ -271,6 +392,13 @@
         btn.disabled = false;
         btn.innerText = 'เข้าสู่ระบบ';
       }
+    }
+
+    async function handleLogin() {
+      const username = document.getElementById('loginUser').value.trim();
+      const password = document.getElementById('loginPass').value;
+      const remember = document.getElementById('rememberMe').checked;
+      await performLogin(username, password, remember, false);
     }
 
     async function handleRegister() {
@@ -346,13 +474,23 @@
     function renderSlip() {
       switchView('resultBox');
       const box = document.getElementById('resultBox');
+      const userLabel = currentUserInfo && currentUserInfo.nickname
+        ? `ผู้ใช้: ${currentUserInfo.nickname} (${currentUserInfo.user})`
+        : `ผู้ใช้: ${(currentUserInfo && currentUserInfo.user) || ''}`;
+
+      const topBarHtml = `
+        <div class="topbar">
+          <div class="topbar-user">${userLabel}</div>
+          <button type="button" class="btn-logout-sm" onclick="handleLogout()">ออกจากระบบ</button>
+        </div>
+      `;
 
       if (!currentRecords.length) {
-        box.innerHTML = '<p>ไม่พบข้อมูลเงินเดือนในรอบปัจจุบัน</p><button type="button" onclick="location.reload()">ออกจากระบบ</button>';
+        box.innerHTML = `${topBarHtml}<p>ไม่พบข้อมูลเงินเดือนในรอบปัจจุบัน</p><button type="button" class="btn-logout" onclick="handleLogout()">ออกจากระบบ</button>`;
         return;
       }
 
-      box.innerHTML = currentRecords.map((r, idx) => {
+      box.innerHTML = topBarHtml + currentRecords.map((r, idx) => {
         const att = r.attendance || { lateList: [], otList: [], totalLateMin: 0, totalOtMin: 0 };
         const ded = r.deductionDetails || { items: [], totalTableDeduct: 0 };
         return `
@@ -375,7 +513,7 @@
             <div id="detail-${idx}" style="display:none;"></div>
           </div>
         `;
-      }).join('<hr>') + '<br><button type="button" onclick="location.reload()">ออกจากระบบ</button>';
+      }).join('<hr>') + '<button type="button" class="btn-logout" onclick="handleLogout()">ออกจากระบบ</button>';
     }
 
     function toggleDetail(idx, type) {
@@ -462,6 +600,18 @@
         `;
       }
     }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const saved = loadRememberedLogin();
+      if (saved && saved.remember && saved.username && saved.password) {
+        document.getElementById('loginUser').value = saved.username;
+        document.getElementById('loginPass').value = saved.password;
+        document.getElementById('rememberMe').checked = true;
+        performLogin(saved.username, saved.password, true, true);
+      } else if (saved && saved.username) {
+        document.getElementById('loginUser').value = saved.username;
+      }
+    });
   </script>
 </body>
 </html>
