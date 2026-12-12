@@ -59,7 +59,8 @@
       margin: 0;
       cursor: pointer;
     }
-    button {
+    button, .btn-link {
+      display: block;
       width: 100%;
       padding: 11px;
       background: #1a73e8;
@@ -68,8 +69,11 @@
       border-radius: 6px;
       font-size: 15px;
       cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      box-sizing: border-box;
     }
-    button:hover {
+    button:hover, .btn-link:hover {
       background: #1557b0;
     }
     button:disabled {
@@ -84,6 +88,16 @@
     }
     .btn-secondary:hover {
       background: #dce7fd;
+    }
+    .btn-leave {
+      background: #fef7e0;
+      color: #b06000;
+      border: 1px solid #fbbc04;
+      margin-top: 12px;
+      font-weight: bold;
+    }
+    .btn-leave:hover {
+      background: #feefc3;
     }
     .btn-logout {
       background: #fce8e6;
@@ -247,6 +261,10 @@
 
     <button type="button" id="btnLogin" onclick="handleLogin()">เข้าสู่ระบบ</button>
 
+    <a href="https://script.google.com/macros/s/AKfycbzRfx7JdCTfCciWzNlO5D_mjlhKzWTSXt-XYBdyzDf1G8KAtDKADjXKN096CxXII-UN/exec" target="_blank" rel="noopener noreferrer" class="btn-link btn-leave">
+      แจ้งขาดลา / ลืมแสกนหน้า
+    </a>
+
     <div class="link-row">
       <button type="button" class="link-btn" onclick="switchView('registerBox')">ยังไม่เคยสมัคร? สมัครใช้งาน</button>
       <button type="button" class="link-btn" onclick="switchView('forgotBox')">ลืมรหัสผ่าน?</button>
@@ -292,6 +310,7 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbzRfx7JdCTfCciWzNlO5D_mjlhKzWTSXt-XYBdyzDf1G8KAtDKADjXKN096CxXII-UN/exec';
+    const LEAVE_FORM_URL = 'https://script.google.com/macros/s/AKfycbzRfx7JdCTfCciWzNlO5D_mjlhKzWTSXt-XYBdyzDf1G8KAtDKADjXKN096CxXII-UN/exec';
     const STORAGE_KEY = 'pk_payroll_remember_v1';
     let currentRecords = [];
     let currentUserInfo = null;
@@ -485,8 +504,14 @@
         </div>
       `;
 
+      const leaveBtnHtml = `
+        <a href="${LEAVE_FORM_URL}" target="_blank" rel="noopener noreferrer" class="btn-link btn-leave">
+          แจ้งขาดลา / ลืมแสกนหน้า
+        </a>
+      `;
+
       if (!currentRecords.length) {
-        box.innerHTML = `${topBarHtml}<p>ไม่พบข้อมูลเงินเดือนในรอบปัจจุบัน</p><button type="button" class="btn-logout" onclick="handleLogout()">ออกจากระบบ</button>`;
+        box.innerHTML = `${topBarHtml}<p>ไม่พบข้อมูลเงินเดือนในรอบปัจจุบัน</p>${leaveBtnHtml}<button type="button" class="btn-logout" onclick="handleLogout()">ออกจากระบบ</button>`;
         return;
       }
 
@@ -515,7 +540,7 @@
             <div id="detail-${idx}" style="display:none;"></div>
           </div>
         `;
-      }).join('<hr>') + '<button type="button" class="btn-logout" onclick="handleLogout()">ออกจากระบบ</button>';
+      }).join('<hr>') + leaveBtnHtml + '<button type="button" class="btn-logout" onclick="handleLogout()">ออกจากระบบ</button>';
     }
 
     function toggleDetail(idx, type) {
