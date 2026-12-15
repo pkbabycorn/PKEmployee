@@ -3,42 +3,159 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ระบบตรวจสอบเงินเดือนพนักงาน</title>
+  <title>ระบบพนักงาน - PK Babycorn</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
-      background: #f4f6f8;
-      padding: 20px;
-      margin: 0;
-      color: #202124;
+    :root {
+      --bg-page: #FFFDF7;
+      --bg-card: #FFFFFF;
+      --gold-primary: #F59E0B;
+      --gold-dark: #D97706;
+      --gold-light: #FEF3C7;
+      --gold-soft: #FFFBEB;
+      --gold-border: #FDE68A;
+      --text-main: #1F2937;
+      --text-muted: #6B7280;
+      --danger: #EF4444;
+      --danger-soft: #FEF2F2;
+      --success: #16A34A;
+      --success-soft: #DCFCE7;
+      --shadow-card: 0 10px 25px -5px rgba(245, 158, 11, 0.14), 0 4px 10px -2px rgba(0, 0, 0, 0.04);
+      --radius-lg: 20px;
+      --radius-md: 12px;
     }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Prompt', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: linear-gradient(180deg, #FEF9E7 0%, var(--bg-page) 45%, #FFFFFF 100%);
+      padding: 16px;
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text-main);
+    }
+
     .card {
       max-width: 480px;
-      margin: 20px auto;
-      background: #fff;
-      padding: 24px;
-      border-radius: 12px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+      margin: 14px auto;
+      background: var(--bg-card);
+      padding: 22px 18px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--gold-border);
     }
+
+    .brand-top {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 50px;
+      height: 50px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #FBBF24 0%, var(--gold-dark) 100%);
+      color: #fff;
+      font-size: 22px;
+      font-weight: 700;
+      box-shadow: 0 6px 14px rgba(217, 119, 6, 0.25);
+      margin-bottom: 6px;
+    }
+
+    .brand-name {
+      font-size: 19px;
+      font-weight: 700;
+      color: #92400E;
+      margin: 0;
+    }
+
+    .brand-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin: 2px 0 0;
+    }
+
     h3 {
       margin-top: 0;
       margin-bottom: 14px;
+      font-size: 17px;
+      font-weight: 700;
+      color: #92400E;
     }
+
+    .mode-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #92400E;
+      margin-bottom: 8px;
+    }
+
+    .mode-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .mode-btn {
+      padding: 11px 10px;
+      border: 2px solid #E5E7EB;
+      border-radius: 12px;
+      background: #FFFFFF;
+      color: var(--text-main);
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .mode-btn.active {
+      border-color: var(--gold-primary);
+      background: var(--gold-soft);
+      color: var(--gold-dark);
+      box-shadow: 0 4px 10px rgba(245, 158, 11, 0.15);
+    }
+
     label {
       display: block;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 500;
+      color: #374151;
     }
+
     input[type="text"],
-    input[type="password"] {
+    input[type="password"],
+    input[type="number"],
+    select {
       width: 100%;
-      padding: 10px 12px;
+      height: 46px;
+      padding: 0 12px;
       margin: 6px 0 14px;
-      border: 1px solid #ccc;
-      border-radius: 6px;
+      border: 1.5px solid #E5E7EB;
+      border-radius: var(--radius-md);
       box-sizing: border-box;
       font-size: 15px;
+      background: #FFFFFF;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
+
+    input:focus, select:focus {
+      border-color: var(--gold-primary);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
+    }
+
     .remember-row {
       display: flex;
       align-items: center;
@@ -46,6 +163,7 @@
       margin-bottom: 14px;
       font-size: 14px;
     }
+
     .remember-label {
       display: inline-flex;
       align-items: center;
@@ -53,86 +171,104 @@
       cursor: pointer;
       user-select: none;
     }
+
     .remember-label input[type="checkbox"] {
-      width: 16px;
-      height: 16px;
+      width: 17px;
+      height: 17px;
       margin: 0;
+      accent-color: var(--gold-dark);
       cursor: pointer;
     }
+
     button, .btn-link {
       display: block;
       width: 100%;
       padding: 11px;
-      background: #1a73e8;
+      background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
       color: #fff;
       border: none;
-      border-radius: 6px;
+      border-radius: var(--radius-md);
       font-size: 15px;
+      font-weight: 600;
       cursor: pointer;
       text-align: center;
       text-decoration: none;
       box-sizing: border-box;
+      box-shadow: 0 5px 14px rgba(217, 119, 6, 0.24);
+      transition: transform 0.12s ease, opacity 0.2s;
     }
-    button:hover, .btn-link:hover {
-      background: #1557b0;
+
+    button:active, .btn-link:active {
+      transform: scale(0.98);
     }
+
     button:disabled {
-      background: #9aa0a6;
+      background: #D1D5DB;
+      box-shadow: none;
       cursor: not-allowed;
     }
+
     .btn-secondary {
-      background: #eef3fe;
-      color: #1a73e8;
+      background: var(--gold-soft);
+      color: #92400E;
+      border: 1px solid var(--gold-border);
+      box-shadow: none;
       margin-top: 8px;
-      font-weight: bold;
+      font-weight: 600;
     }
+
     .btn-secondary:hover {
-      background: #dce7fd;
+      background: var(--gold-light);
     }
+
     .btn-leave {
-      background: #fef7e0;
-      color: #b06000;
-      border: 1px solid #fbbc04;
+      background: #FFFBEB;
+      color: #B45309;
+      border: 1.5px solid #FBBF24;
+      box-shadow: none;
       margin-top: 12px;
-      font-weight: bold;
+      font-weight: 600;
     }
+
     .btn-leave:hover {
-      background: #feefc3;
+      background: #FEF3C7;
     }
+
     .btn-logout {
-      background: #fce8e6;
-      color: #c5221f;
+      background: var(--danger-soft);
+      color: var(--danger);
+      box-shadow: none;
       margin-top: 16px;
-      font-weight: bold;
+      font-weight: 700;
     }
-    .btn-logout:hover {
-      background: #fad2cf;
-    }
+
     .topbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
       padding-bottom: 10px;
-      border-bottom: 1px solid #eee;
+      border-bottom: 1px solid var(--gold-border);
     }
+
     .topbar-user {
-      font-size: 13px;
-      color: #5f6368;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #92400E;
     }
+
     .btn-logout-sm {
       width: auto;
       padding: 6px 12px;
-      font-size: 13px;
-      background: #fce8e6;
-      color: #c5221f;
-      border-radius: 6px;
-      font-weight: bold;
+      font-size: 12.5px;
+      background: var(--danger-soft);
+      color: var(--danger);
+      box-shadow: none;
+      border-radius: 10px;
+      font-weight: 700;
     }
-    .btn-logout-sm:hover {
-      background: #fad2cf;
-    }
+
     .link-row {
       display: flex;
       justify-content: space-between;
@@ -141,115 +277,285 @@
       gap: 10px;
       flex-wrap: wrap;
     }
+
     .link-btn {
       background: none;
-      color: #1a73e8;
+      color: var(--gold-dark);
+      box-shadow: none;
       padding: 0;
       width: auto;
-      font-size: 14px;
+      font-size: 13.5px;
+      font-weight: 600;
       text-decoration: underline;
     }
-    .link-btn:hover {
-      background: none;
-      color: #1557b0;
+
+    /* Piecework Dynamic Rows */
+    .pack-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 4px 0 8px;
     }
+
+    .pack-header span:first-child {
+      font-size: 14px;
+      font-weight: 600;
+      color: #92400E;
+    }
+
+    .pack-header span:last-child {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .pack-row {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr auto;
+      gap: 8px;
+      align-items: center;
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      padding: 8px 10px;
+      border-radius: 12px;
+      margin-bottom: 8px;
+    }
+
+    .pack-row select,
+    .pack-row input {
+      margin: 0;
+      height: 42px;
+      font-size: 14px;
+      padding: 0 10px;
+      border-color: #FCD34D;
+    }
+
+    .pack-row input[type="number"] {
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .btn-remove {
+      width: 34px;
+      height: 42px;
+      padding: 0;
+      border-radius: 10px;
+      background: var(--danger-soft);
+      color: var(--danger);
+      box-shadow: none;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .btn-remove.hidden {
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .summary-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #FFFBEB;
+      border: 1px dashed var(--gold-primary);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin: 12px 0 16px;
+      font-size: 13.5px;
+    }
+
+    .summary-bar strong {
+      color: var(--gold-dark);
+      font-size: 15.5px;
+    }
+
+    /* Daily Salary Slip */
     .row {
       display: flex;
       justify-content: space-between;
       padding: 7px 0;
-      border-bottom: 1px solid #eee;
+      border-bottom: 1px solid #F3F4F6;
       font-size: 14px;
     }
+
     .net {
       font-size: 18px;
       font-weight: bold;
-      color: #188038;
-      border-top: 2px solid #333;
+      color: var(--success);
+      border-top: 2px solid var(--gold-primary);
       border-bottom: none;
       margin-top: 10px;
       padding-top: 10px;
     }
-    .error {
-      color: #d93025;
-      font-size: 14px;
-      margin-bottom: 10px;
-    }
-    .success {
-      color: #188038;
-      font-size: 14px;
-      margin-bottom: 10px;
-    }
+
     .tab-group {
       display: flex;
       gap: 6px;
       margin-top: 14px;
       flex-wrap: wrap;
     }
+
     .tab-btn {
       flex: 1;
       min-width: 95px;
       padding: 8px 6px;
       font-size: 13px;
-      background: #f1f3f4;
-      color: #3c4043;
-      border-radius: 6px;
+      background: var(--gold-soft);
+      color: #92400E;
+      border: 1px solid var(--gold-border);
+      box-shadow: none;
+      border-radius: 10px;
     }
-    .tab-btn:hover {
-      background: #e8eaed;
-    }
+
     .tab-btn.active {
-      background: #1a73e8;
+      background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
       color: #fff;
+      border-color: transparent;
       font-weight: bold;
     }
+
     .detail-box {
       margin-top: 10px;
-      background: #f8f9fa;
-      border: 1px solid #e0e0e0;
-      border-radius: 8px;
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      border-radius: 10px;
       padding: 12px;
       font-size: 13px;
     }
+
     .detail-item {
       padding: 7px 0;
-      border-bottom: 1px dashed #dadce0;
+      border-bottom: 1px dashed #FCD34D;
       display: flex;
       justify-content: space-between;
       gap: 10px;
     }
+
     .detail-item:last-child {
       border-bottom: none;
     }
+
     .sub-note {
-      color: #5f6368;
+      color: var(--text-muted);
       font-size: 12px;
       margin-top: 2px;
     }
-    .badge-late {
-      color: #c5221f;
-      font-weight: bold;
-      white-space: nowrap;
+
+    .badge-late { color: var(--danger); font-weight: bold; white-space: nowrap; }
+    .badge-ot { color: var(--success); font-weight: bold; white-space: nowrap; }
+    .badge-deduct { color: var(--danger); font-weight: bold; white-space: nowrap; }
+
+    /* Modal (แจ้งเตือนทุกอย่างผ่าน Modal เสมอ) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.55);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 9999;
     }
-    .badge-ot {
-      color: #137333;
-      font-weight: bold;
-      white-space: nowrap;
+
+    .modal-backdrop.show {
+      display: flex;
     }
-    .badge-deduct {
-      color: #c5221f;
-      font-weight: bold;
-      white-space: nowrap;
+
+    .modal-box {
+      width: 100%;
+      max-width: 350px;
+      background: #FFFFFF;
+      border: 2px solid var(--gold-border);
+      border-radius: 20px;
+      padding: 22px 18px 18px;
+      text-align: center;
+      box-shadow: 0 20px 38px rgba(0, 0, 0, 0.2);
+      animation: popIn 0.18s ease-out;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .modal-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      margin: 0 auto 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      font-weight: 700;
+    }
+
+    .modal-icon.success { background: var(--success-soft); color: var(--success); }
+    .modal-icon.error   { background: var(--danger-soft); color: var(--danger); }
+    .modal-icon.warn    { background: var(--gold-light); color: var(--gold-dark); }
+    .modal-icon.loading { background: var(--gold-light); color: var(--gold-dark); }
+
+    .spinner {
+      width: 26px;
+      height: 26px;
+      border: 3.5px solid #FDE68A;
+      border-top-color: var(--gold-dark);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .modal-title {
+      margin: 0 0 8px;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .modal-msg {
+      margin: 0 0 18px;
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      white-space: pre-line;
+    }
+
+    .modal-btns {
+      display: flex;
+      gap: 10px;
+    }
+
+    .modal-btns button {
+      height: 42px;
+      padding: 0 12px;
+      font-size: 14px;
     }
   </style>
 </head>
 <body>
+  <div class="brand-top">
+    <div class="brand-badge">PK</div>
+    <h1 class="brand-name">PK Babycorn</h1>
+    <p class="brand-sub">ระบบพนักงาน งานเหมา &amp; รายวัน</p>
+  </div>
+
   <!-- หน้าเข้าสู่ระบบ -->
   <div class="card" id="loginBox">
-    <h3>เข้าสู่ระบบตรวจสอบเงินเดือน</h3>
-    <div class="error" id="loginErr"></div>
-    <label for="loginUser">Username</label>
-    <input type="text" id="loginUser" placeholder="กรอกชื่อผู้ใช้">
-    <label for="loginPass">Password</label>
+    <h3>เข้าสู่ระบบ</h3>
+
+    <span class="mode-label">เลือกประเภทพนักงาน</span>
+    <div class="mode-selector">
+      <button type="button" class="mode-btn active" id="loginModePiecework" onclick="setAuthMode('piecework')">งานเหมา</button>
+      <button type="button" class="mode-btn" id="loginModeDaily" onclick="setAuthMode('daily')">รายวัน</button>
+    </div>
+
+    <label for="loginUser">ไอดี / Username</label>
+    <input type="text" id="loginUser" placeholder="กรอกไอดีหรือชื่อผู้ใช้">
+
+    <label for="loginPass">รหัสผ่าน / Password</label>
     <input type="password" id="loginPass" placeholder="กรอกรหัสผ่าน">
 
     <div class="remember-row">
@@ -267,32 +573,52 @@
 
     <div class="link-row">
       <button type="button" class="link-btn" onclick="switchView('registerBox')">ยังไม่เคยสมัคร? สมัครใช้งาน</button>
-      <button type="button" class="link-btn" onclick="switchView('forgotBox')">ลืมรหัสผ่าน?</button>
+      <button type="button" class="link-btn" id="btnShowForgot" onclick="switchView('forgotBox')" style="display:none;">ลืมรหัสผ่าน?</button>
     </div>
   </div>
 
   <!-- หน้าสมัครใช้งาน -->
   <div class="card" id="registerBox" style="display:none;">
     <h3>สมัครใช้งานระบบ</h3>
-    <div class="error" id="regErr"></div>
-    <div class="success" id="regOk"></div>
-    <label for="regNick">ชื่อเล่น (ตรงกับทะเบียนพนักงาน)</label>
-    <input type="text" id="regNick" placeholder="เช่น อั้น, อุ้ย, ผม">
-    <label for="regIdCard">เลขที่บัตรประชาชน</label>
-    <input type="text" id="regIdCard" placeholder="กรอกเลขบัตรประชาชน 13 หลัก">
-    <label for="regUser">ตั้ง Username</label>
-    <input type="text" id="regUser" placeholder="ตั้งชื่อผู้ใช้สำหรับเข้าสู่ระบบ">
-    <label for="regPass">ตั้ง Password</label>
-    <input type="password" id="regPass" placeholder="อย่างน้อย 4 ตัวอักษร">
+
+    <span class="mode-label">สมัครเป็นพนักงานประเภทไหน</span>
+    <div class="mode-selector">
+      <button type="button" class="mode-btn active" id="regModePiecework" onclick="setAuthMode('piecework')">งานเหมา</button>
+      <button type="button" class="mode-btn" id="regModeDaily" onclick="setAuthMode('daily')">รายวัน</button>
+    </div>
+
+    <div id="regFieldsPiecework">
+      <label for="regPwNick">1. ชื่อเล่น</label>
+      <input type="text" id="regPwNick" placeholder="กรอกชื่อเล่นตามทะเบียนงานเหมา">
+
+      <label for="regPwUser">2. ไอดี</label>
+      <input type="text" id="regPwUser" placeholder="ตั้งไอดีสำหรับเข้าสู่ระบบ">
+
+      <label for="regPwPass">3. รหัสผ่าน</label>
+      <input type="password" id="regPwPass" placeholder="อย่างน้อย 4 ตัวอักษร">
+    </div>
+
+    <div id="regFieldsDaily" style="display:none;">
+      <label for="regNick">ชื่อเล่น (ตรงกับทะเบียนพนักงาน)</label>
+      <input type="text" id="regNick" placeholder="เช่น อั้น, อุ้ย, ผม">
+
+      <label for="regIdCard">เลขที่บัตรประชาชน</label>
+      <input type="text" id="regIdCard" placeholder="กรอกเลขบัตรประชาชน 13 หลัก">
+
+      <label for="regUser">ตั้ง Username</label>
+      <input type="text" id="regUser" placeholder="ตั้งชื่อผู้ใช้สำหรับเข้าสู่ระบบ">
+
+      <label for="regPass">ตั้ง Password</label>
+      <input type="password" id="regPass" placeholder="อย่างน้อย 4 ตัวอักษร">
+    </div>
+
     <button type="button" id="btnReg" onclick="handleRegister()">ยืนยันสมัครใช้งาน</button>
     <button type="button" class="btn-secondary" onclick="switchView('loginBox')">กลับไปหน้าเข้าสู่ระบบ</button>
   </div>
 
-  <!-- หน้าลืมรหัสผ่าน -->
+  <!-- หน้าลืมรหัสผ่าน (รายวัน) -->
   <div class="card" id="forgotBox" style="display:none;">
     <h3>ลืมรหัสผ่าน / ตั้งรหัสผ่านใหม่</h3>
-    <div class="error" id="forgotErr"></div>
-    <div class="success" id="forgotOk"></div>
     <label for="forgotUser">Username เดิม</label>
     <input type="text" id="forgotUser" placeholder="กรอก Username ของคุณ">
     <label for="forgotNick">ชื่อเล่น</label>
@@ -305,15 +631,111 @@
     <button type="button" class="btn-secondary" onclick="switchView('loginBox')">กลับไปหน้าเข้าสู่ระบบ</button>
   </div>
 
-  <!-- หน้าแสดงสลิปเงินเดือน -->
+  <!-- หน้ากรอกงานเหมา -->
+  <div class="card" id="pieceworkBox" style="display:none;">
+    <div class="topbar">
+      <div class="topbar-user" id="pwTopUser">ผู้ส่ง: -</div>
+      <button type="button" class="btn-logout-sm" onclick="handleLogout()">ออกจากระบบ</button>
+    </div>
+
+    <h3>กรอกรายงานงานเหมา</h3>
+
+    <label for="customerSelect">เลือกลูกค้า</label>
+    <select id="customerSelect" onchange="onCustomerChange()">
+      <option value="">-- กำลังโหลดรายชื่อลูกค้า... --</option>
+    </select>
+
+    <div id="packSection" style="display:none;">
+      <div class="pack-header">
+        <span>รายการแพ๊ค &amp; จำนวน</span>
+        <span>กรอกจำนวนแล้วขึ้นบรรทัดใหม่ทันที</span>
+      </div>
+      <div id="packRowsContainer"></div>
+
+      <div class="summary-bar">
+        <span>รวมทั้งหมด:</span>
+        <span><strong id="pwTotalRows">0</strong> รายการ (<strong id="pwTotalQty">0</strong> แพ๊ค)</span>
+      </div>
+
+      <button type="button" id="btnSubmitPiecework" onclick="confirmPieceworkSubmit()">ส่งรายงาน</button>
+    </div>
+  </div>
+
+  <!-- หน้าแสดงสลิปเงินเดือน (รายวัน) -->
   <div class="card" id="resultBox" style="display:none;"></div>
+
+  <!-- Modal แจ้งเตือนทุกอย่าง -->
+  <div class="modal-backdrop" id="appModal">
+    <div class="modal-box">
+      <div class="modal-icon warn" id="modalIcon">!</div>
+      <h4 class="modal-title" id="modalTitle">แจ้งเตือน</h4>
+      <p class="modal-msg" id="modalMsg"></p>
+      <div class="modal-btns" id="modalBtns"></div>
+    </div>
+  </div>
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbzRfx7JdCTfCciWzNlO5D_mjlhKzWTSXt-XYBdyzDf1G8KAtDKADjXKN096CxXII-UN/exec';
     const LEAVE_FORM_URL = 'https://script.google.com/macros/s/AKfycbzRfx7JdCTfCciWzNlO5D_mjlhKzWTSXt-XYBdyzDf1G8KAtDKADjXKN096CxXII-UN/exec';
     const STORAGE_KEY = 'pk_payroll_remember_v1';
+
+    let authMode = 'piecework'; // 'piecework' | 'daily'
     let currentRecords = [];
     let currentUserInfo = null;
+    let packListOptions = [];
+
+    // ========================================================
+    // Modal Helper
+    // ========================================================
+    function openModal({ type = 'warn', title = 'แจ้งเตือน', message = '', confirmText = 'ตกลง', cancelText = null, onConfirm = null }) {
+      const backdrop = document.getElementById('appModal');
+      const icon = document.getElementById('modalIcon');
+      const titleEl = document.getElementById('modalTitle');
+      const msgEl = document.getElementById('modalMsg');
+      const btnsEl = document.getElementById('modalBtns');
+
+      icon.className = 'modal-icon ' + type;
+      if (type === 'loading') {
+        icon.innerHTML = '<div class="spinner"></div>';
+      } else if (type === 'success') {
+        icon.textContent = '✓';
+      } else if (type === 'error') {
+        icon.textContent = '✕';
+      } else {
+        icon.textContent = '!';
+      }
+
+      titleEl.textContent = title;
+      msgEl.textContent = message;
+      btnsEl.innerHTML = '';
+
+      if (type !== 'loading') {
+        if (cancelText) {
+          const btnCancel = document.createElement('button');
+          btnCancel.type = 'button';
+          btnCancel.className = 'btn-secondary';
+          btnCancel.style.marginTop = '0';
+          btnCancel.textContent = cancelText;
+          btnCancel.onclick = closeModal;
+          btnsEl.appendChild(btnCancel);
+        }
+
+        const btnOk = document.createElement('button');
+        btnOk.type = 'button';
+        btnOk.textContent = confirmText;
+        btnOk.onclick = () => {
+          closeModal();
+          if (typeof onConfirm === 'function') onConfirm();
+        };
+        btnsEl.appendChild(btnOk);
+      }
+
+      backdrop.classList.add('show');
+    }
+
+    function closeModal() {
+      document.getElementById('appModal').classList.remove('show');
+    }
 
     async function callApi(payload) {
       const res = await fetch(API_URL, {
@@ -324,12 +746,39 @@
       return await res.json();
     }
 
-    function saveRememberedLogin(username, password, remember) {
+    // ========================================================
+    // Mode & View Switching
+    // ========================================================
+    function setAuthMode(mode) {
+      authMode = mode;
+      const isPw = mode === 'piecework';
+
+      document.getElementById('loginModePiecework').classList.toggle('active', isPw);
+      document.getElementById('loginModeDaily').classList.toggle('active', !isPw);
+      document.getElementById('regModePiecework').classList.toggle('active', isPw);
+      document.getElementById('regModeDaily').classList.toggle('active', !isPw);
+
+      document.getElementById('regFieldsPiecework').style.display = isPw ? 'block' : 'none';
+      document.getElementById('regFieldsDaily').style.display = isPw ? 'none' : 'block';
+      document.getElementById('btnShowForgot').style.display = isPw ? 'none' : 'inline-block';
+    }
+
+    function switchView(targetId) {
+      ['loginBox', 'registerBox', 'forgotBox', 'pieceworkBox', 'resultBox'].forEach(id => {
+        document.getElementById(id).style.display = (id === targetId) ? 'block' : 'none';
+      });
+    }
+
+    // ========================================================
+    // Remember / Session
+    // ========================================================
+    function saveRememberedLogin(username, password, remember, mode) {
       try {
         if (remember) {
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
             username: username,
             password: password,
+            mode: mode,
             remember: true
           }));
           sessionStorage.removeItem(STORAGE_KEY);
@@ -337,6 +786,7 @@
           localStorage.removeItem(STORAGE_KEY);
           sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
             username: username,
+            mode: mode,
             remember: false
           }));
         }
@@ -346,8 +796,7 @@
     function loadRememberedLogin() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY) || sessionStorage.getItem(STORAGE_KEY);
-        if (!raw) return null;
-        return JSON.parse(raw);
+        return raw ? JSON.parse(raw) : null;
       } catch (e) {
         return null;
       }
@@ -367,49 +816,60 @@
       document.getElementById('loginUser').value = '';
       document.getElementById('loginPass').value = '';
       document.getElementById('rememberMe').checked = false;
+      document.getElementById('packSection').style.display = 'none';
+      document.getElementById('packRowsContainer').innerHTML = '';
       switchView('loginBox');
     }
 
-    function switchView(targetId) {
-      ['loginBox', 'registerBox', 'forgotBox', 'resultBox'].forEach(id => {
-        document.getElementById(id).style.display = (id === targetId) ? 'block' : 'none';
-      });
-      ['loginErr', 'regErr', 'regOk', 'forgotErr', 'forgotOk'].forEach(id => {
-        document.getElementById(id).innerText = '';
-      });
-    }
+    // ========================================================
+    // Auth Actions
+    // ========================================================
+    async function performLogin(username, password, remember, mode, isAutoLogin = false) {
+      if (!username || !password) {
+        if (!isAutoLogin) {
+          openModal({ type: 'warn', title: 'ข้อมูลไม่ครบ', message: 'กรุณากรอกไอดีและรหัสผ่าน' });
+        }
+        return;
+      }
 
-    async function performLogin(username, password, remember, isAutoLogin = false) {
-      const btn = document.getElementById('btnLogin');
-      document.getElementById('loginErr').innerText = '';
-      btn.disabled = true;
-      btn.innerText = isAutoLogin ? 'กำลังเข้าสู่ระบบอัตโนมัติ...' : 'กำลังตรวจสอบ...';
+      openModal({
+        type: 'loading',
+        title: isAutoLogin ? 'กำลังเข้าสู่ระบบอัตโนมัติ' : 'กำลังตรวจสอบข้อมูล',
+        message: 'กรุณารอสักครู่...'
+      });
 
       try {
-        const res = await callApi({ action: 'login', username, password });
+        const actionName = mode === 'piecework' ? 'loginPiecework' : 'login';
+        const res = await callApi({ action: actionName, username, password });
+        closeModal();
+
         if (!res.success) {
           if (isAutoLogin) {
             clearSavedCredentials();
             document.getElementById('loginUser').value = username || '';
             document.getElementById('rememberMe').checked = !!remember;
           }
-          document.getElementById('loginErr').innerText = res.message || 'เข้าสู่ระบบไม่สำเร็จ';
+          openModal({ type: 'error', title: 'เข้าสู่ระบบไม่สำเร็จ', message: res.message || 'ข้อมูลไม่ถูกต้อง' });
           return;
         }
 
-        saveRememberedLogin(username, password, remember);
-        currentRecords = res.records || [];
+        saveRememberedLogin(username, password, remember, mode);
         currentUserInfo = {
           user: res.user || username,
           nickname: res.nickname || '',
-          role: res.role || 'staff'
+          role: res.role || 'staff',
+          mode: mode
         };
-        renderSlip();
+
+        if (mode === 'piecework') {
+          await openPieceworkPage();
+        } else {
+          currentRecords = res.records || [];
+          renderSlip();
+        }
       } catch (err) {
-        document.getElementById('loginErr').innerText = 'เชื่อมต่อระบบไม่ได้: ' + err.message;
-      } finally {
-        btn.disabled = false;
-        btn.innerText = 'เข้าสู่ระบบ';
+        closeModal();
+        openModal({ type: 'error', title: 'เกิดข้อผิดพลาด', message: 'เชื่อมต่อระบบไม่ได้: ' + err.message });
       }
     }
 
@@ -417,39 +877,80 @@
       const username = document.getElementById('loginUser').value.trim();
       const password = document.getElementById('loginPass').value;
       const remember = document.getElementById('rememberMe').checked;
-      await performLogin(username, password, remember, false);
+      await performLogin(username, password, remember, authMode, false);
     }
 
     async function handleRegister() {
-      const payload = {
-        action: 'register',
-        nickname: document.getElementById('regNick').value,
-        idCard: document.getElementById('regIdCard').value,
-        username: document.getElementById('regUser').value,
-        password: document.getElementById('regPass').value
-      };
-      const btn = document.getElementById('btnReg');
-      document.getElementById('regErr').innerText = '';
-      document.getElementById('regOk').innerText = '';
-      btn.disabled = true;
-      btn.innerText = 'กำลังบันทึก...';
+      if (authMode === 'piecework') {
+        const nickname = document.getElementById('regPwNick').value.trim();
+        const username = document.getElementById('regPwUser').value.trim();
+        const password = document.getElementById('regPwPass').value;
 
-      try {
-        const res = await callApi(payload);
-        if (res.success) {
-          document.getElementById('regOk').innerText = res.message;
-          document.getElementById('regNick').value = '';
-          document.getElementById('regIdCard').value = '';
-          document.getElementById('regUser').value = '';
-          document.getElementById('regPass').value = '';
-        } else {
-          document.getElementById('regErr').innerText = res.message || 'สมัครใช้งานไม่สำเร็จ';
+        if (!nickname || !username || !password) {
+          openModal({ type: 'warn', title: 'ข้อมูลไม่ครบ', message: 'กรุณากรอก ชื่อเล่น ไอดี และรหัสผ่าน ให้ครบทุกช่อง' });
+          return;
         }
-      } catch (err) {
-        document.getElementById('regErr').innerText = 'เชื่อมต่อระบบไม่ได้: ' + err.message;
-      } finally {
-        btn.disabled = false;
-        btn.innerText = 'ยืนยันสมัครใช้งาน';
+
+        openModal({ type: 'loading', title: 'กำลังตรวจสอบชื่อเล่น', message: 'กำลังตรวจสอบในทะเบียนลูกจ้างงานเหมา...' });
+        try {
+          const res = await callApi({ action: 'registerPiecework', nickname, username, password });
+          closeModal();
+          if (res.success) {
+            document.getElementById('regPwNick').value = '';
+            document.getElementById('regPwUser').value = '';
+            document.getElementById('regPwPass').value = '';
+            openModal({
+              type: 'success',
+              title: 'สมัครสมาชิกสำเร็จ',
+              message: res.message,
+              onConfirm: () => {
+                setAuthMode('piecework');
+                switchView('loginBox');
+                document.getElementById('loginUser').value = username;
+              }
+            });
+          } else {
+            openModal({ type: 'error', title: 'สมัครไม่สำเร็จ', message: res.message });
+          }
+        } catch (err) {
+          closeModal();
+          openModal({ type: 'error', title: 'เกิดข้อผิดพลาด', message: 'เชื่อมต่อระบบไม่ได้: ' + err.message });
+        }
+      } else {
+        const payload = {
+          action: 'register',
+          nickname: document.getElementById('regNick').value,
+          idCard: document.getElementById('regIdCard').value,
+          username: document.getElementById('regUser').value,
+          password: document.getElementById('regPass').value
+        };
+
+        openModal({ type: 'loading', title: 'กำลังบันทึกข้อมูล', message: 'กำลังตรวจสอบข้อมูลพนักงานรายวัน...' });
+        try {
+          const res = await callApi(payload);
+          closeModal();
+          if (res.success) {
+            document.getElementById('regNick').value = '';
+            document.getElementById('regIdCard').value = '';
+            document.getElementById('regUser').value = '';
+            document.getElementById('regPass').value = '';
+            openModal({
+              type: 'success',
+              title: 'สมัครใช้งานสำเร็จ',
+              message: res.message,
+              onConfirm: () => {
+                setAuthMode('daily');
+                switchView('loginBox');
+                document.getElementById('loginUser').value = payload.username.trim();
+              }
+            });
+          } else {
+            openModal({ type: 'error', title: 'สมัครไม่สำเร็จ', message: res.message });
+          }
+        } catch (err) {
+          closeModal();
+          openModal({ type: 'error', title: 'เกิดข้อผิดพลาด', message: 'เชื่อมต่อระบบไม่ได้: ' + err.message });
+        }
       }
     }
 
@@ -461,31 +962,246 @@
         idCard: document.getElementById('forgotIdCard').value,
         newPassword: document.getElementById('forgotNewPass').value
       };
-      const btn = document.getElementById('btnForgot');
-      document.getElementById('forgotErr').innerText = '';
-      document.getElementById('forgotOk').innerText = '';
-      btn.disabled = true;
-      btn.innerText = 'กำลังอัปเดต...';
 
+      openModal({ type: 'loading', title: 'กำลังอัปเดต', message: 'กำลังตรวจสอบข้อมูลและตั้งรหัสผ่านใหม่...' });
       try {
         const res = await callApi(payload);
+        closeModal();
         if (res.success) {
-          document.getElementById('forgotOk').innerText = res.message;
           document.getElementById('forgotUser').value = '';
           document.getElementById('forgotNick').value = '';
           document.getElementById('forgotIdCard').value = '';
           document.getElementById('forgotNewPass').value = '';
+          openModal({
+            type: 'success',
+            title: 'ตั้งรหัสผ่านใหม่สำเร็จ',
+            message: res.message,
+            onConfirm: () => switchView('loginBox')
+          });
         } else {
-          document.getElementById('forgotErr').innerText = res.message || 'รีเซ็ตรหัสผ่านไม่สำเร็จ';
+          openModal({ type: 'error', title: 'ไม่สำเร็จ', message: res.message });
         }
       } catch (err) {
-        document.getElementById('forgotErr').innerText = 'เชื่อมต่อระบบไม่ได้: ' + err.message;
-      } finally {
-        btn.disabled = false;
-        btn.innerText = 'บันทึกรหัสผ่านใหม่';
+        closeModal();
+        openModal({ type: 'error', title: 'เกิดข้อผิดพลาด', message: 'เชื่อมต่อระบบไม่ได้: ' + err.message });
       }
     }
 
+    // ========================================================
+    // Piecework Flow
+    // ========================================================
+    async function openPieceworkPage() {
+      switchView('pieceworkBox');
+      document.getElementById('pwTopUser').textContent = `ผู้ส่งงานเหมา: ${currentUserInfo.nickname}`;
+      document.getElementById('packSection').style.display = 'none';
+      document.getElementById('packRowsContainer').innerHTML = '';
+      updatePieceworkSummary();
+
+      openModal({ type: 'loading', title: 'กำลังโหลดข้อมูล', message: 'กำลังดึงรายชื่อลูกค้าและรายการแพ๊ค...' });
+      try {
+        const res = await callApi({ action: 'getPieceworkInitData' });
+        closeModal();
+        if (!res.success) {
+          openModal({ type: 'error', title: 'โหลดข้อมูลไม่สำเร็จ', message: res.message });
+          return;
+        }
+
+        packListOptions = res.packs || [];
+        const sel = document.getElementById('customerSelect');
+        sel.innerHTML = '<option value="">-- เลือกลูกค้า --</option>';
+        (res.customers || []).forEach(c => {
+          const opt = document.createElement('option');
+          opt.value = c;
+          opt.textContent = c;
+          sel.appendChild(opt);
+        });
+      } catch (err) {
+        closeModal();
+        openModal({ type: 'error', title: 'เกิดข้อผิดพลาด', message: 'เชื่อมต่อระบบไม่ได้: ' + err.message });
+      }
+    }
+
+    function onCustomerChange() {
+      const cust = document.getElementById('customerSelect').value;
+      const section = document.getElementById('packSection');
+      const container = document.getElementById('packRowsContainer');
+
+      if (!cust) {
+        section.style.display = 'none';
+        container.innerHTML = '';
+        updatePieceworkSummary();
+        return;
+      }
+
+      section.style.display = 'block';
+      if (container.children.length === 0) {
+        addPieceworkRow();
+      }
+    }
+
+    function addPieceworkRow() {
+      const container = document.getElementById('packRowsContainer');
+      const row = document.createElement('div');
+      row.className = 'pack-row';
+
+      const select = document.createElement('select');
+      select.className = 'pw-pack-select';
+      select.innerHTML = '<option value="">-- เลือกแพ๊ค --</option>';
+      packListOptions.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p;
+        opt.textContent = p;
+        select.appendChild(opt);
+      });
+      select.addEventListener('change', () => {
+        checkAutoAddRow(row);
+        updatePieceworkSummary();
+      });
+
+      const qtyInput = document.createElement('input');
+      qtyInput.type = 'number';
+      qtyInput.inputMode = 'numeric';
+      qtyInput.min = '1';
+      qtyInput.placeholder = 'จำนวน';
+      qtyInput.className = 'pw-qty-input';
+      qtyInput.addEventListener('input', () => {
+        checkAutoAddRow(row);
+        updatePieceworkSummary();
+      });
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'btn-remove';
+      delBtn.innerHTML = '&times;';
+      delBtn.onclick = () => {
+        row.remove();
+        refreshRowDeleteButtons();
+        updatePieceworkSummary();
+      };
+
+      row.appendChild(select);
+      row.appendChild(qtyInput);
+      row.appendChild(delBtn);
+      container.appendChild(row);
+      refreshRowDeleteButtons();
+    }
+
+    function checkAutoAddRow(row) {
+      const container = document.getElementById('packRowsContainer');
+      if (container.lastElementChild !== row) return;
+      const qty = Number(row.querySelector('.pw-qty-input').value);
+      if (qty > 0) {
+        addPieceworkRow();
+      }
+    }
+
+    function refreshRowDeleteButtons() {
+      const rows = document.querySelectorAll('#packRowsContainer .pack-row');
+      rows.forEach((r, idx) => {
+        const btn = r.querySelector('.btn-remove');
+        if (rows.length === 1 || idx === rows.length - 1) {
+          btn.classList.add('hidden');
+        } else {
+          btn.classList.remove('hidden');
+        }
+      });
+    }
+
+    function updatePieceworkSummary() {
+      const rows = document.querySelectorAll('#packRowsContainer .pack-row');
+      let count = 0;
+      let sumQty = 0;
+      rows.forEach(r => {
+        const p = r.querySelector('.pw-pack-select').value;
+        const q = Number(r.querySelector('.pw-qty-input').value);
+        if (p && q > 0) {
+          count++;
+          sumQty += q;
+        }
+      });
+      document.getElementById('pwTotalRows').textContent = count;
+      document.getElementById('pwTotalQty').textContent = sumQty.toLocaleString('th-TH');
+    }
+
+    function confirmPieceworkSubmit() {
+      const customer = document.getElementById('customerSelect').value;
+      if (!customer) {
+        openModal({ type: 'warn', title: 'ยังไม่ได้เลือกลูกค้า', message: 'กรุณาเลือกลูกค้าก่อนส่งรายงาน' });
+        return;
+      }
+
+      const rows = document.querySelectorAll('#packRowsContainer .pack-row');
+      const items = [];
+      let incomplete = false;
+
+      rows.forEach(r => {
+        const pack = r.querySelector('.pw-pack-select').value;
+        const qtyRaw = r.querySelector('.pw-qty-input').value.trim();
+        const qty = Number(qtyRaw);
+
+        if (!pack && !qtyRaw) return;
+        if (!pack || isNaN(qty) || qty <= 0) {
+          incomplete = true;
+        } else {
+          items.push({ pack, qty });
+        }
+      });
+
+      if (incomplete) {
+        openModal({ type: 'warn', title: 'ข้อมูลไม่ครบถ้วน', message: 'กรุณาเลือกแพ๊คและกรอกจำนวนให้ครบในทุกแถวที่มีการกรอก' });
+        return;
+      }
+
+      if (items.length === 0) {
+        openModal({ type: 'warn', title: 'ไม่มีรายการ', message: 'กรุณาเลือกแพ๊คและกรอกจำนวนอย่างน้อย 1 รายการ' });
+        return;
+      }
+
+      const lines = items.map((it, i) => `${i + 1}. ${it.pack} : ${it.qty} แพ๊ค`).join('\n');
+      openModal({
+        type: 'warn',
+        title: 'ยืนยันการส่งรายงาน',
+        message: `ผู้ส่ง: ${currentUserInfo.nickname}\nลูกค้า: ${customer}\n\n${lines}`,
+        confirmText: 'ส่งรายงาน',
+        cancelText: 'ยกเลิก',
+        onConfirm: () => submitPieceworkNow(customer, items)
+      });
+    }
+
+    async function submitPieceworkNow(customer, items) {
+      openModal({ type: 'loading', title: 'กำลังบันทึกข้อมูล', message: 'กำลังบันทึกลง dbเหมา และตัดสต็อค...' });
+      try {
+        const res = await callApi({
+          action: 'submitPieceworkReport',
+          nickname: currentUserInfo.nickname,
+          customer: customer,
+          items: items
+        });
+        closeModal();
+
+        if (res.success) {
+          document.getElementById('customerSelect').value = '';
+          document.getElementById('packSection').style.display = 'none';
+          document.getElementById('packRowsContainer').innerHTML = '';
+          updatePieceworkSummary();
+
+          openModal({
+            type: 'success',
+            title: 'บันทึกสำเร็จ',
+            message: `${res.message}\nวันที่: ${res.summary.date}\nลูกค้า: ${res.summary.customer}\nยอดรวมค่าแรง: ${Number(res.summary.totalMoney || 0).toLocaleString('th-TH')} บาท`
+          });
+        } else {
+          openModal({ type: 'error', title: 'บันทึกไม่สำเร็จ', message: res.message });
+        }
+      } catch (err) {
+        closeModal();
+        openModal({ type: 'error', title: 'เกิดข้อผิดพลาด', message: 'เชื่อมต่อระบบไม่ได้: ' + err.message });
+      }
+    }
+
+    // ========================================================
+    // Daily Salary Slip Flow (โค้ดเดิม)
+    // ========================================================
     function formatNum(num) {
       return Number(num || 0).toLocaleString('th-TH');
     }
@@ -617,7 +1333,7 @@
           <div class="detail-box">
             <strong>รายละเอียดรายการหักจากตารางหัก (รวม ${formatNum(ded.totalTableDeduct)} บาท)</strong>
             ${tableRowsHtml}
-            <div style="margin-top:10px;padding-top:8px;border-top:1px solid #dadce0;">
+            <div style="margin-top:10px;padding-top:8px;border-top:1px solid #FCD34D;">
               <strong>สรุปรายการหักในใบเงินเดือน</strong>
               <div class="detail-item"><span>ลากิจไม่รับค่าจ้าง</span><span>${rec.deductLeave || '0'} บาท</span></div>
               <div class="detail-item"><span>หักอื่นๆ</span><span>${rec.deductOther || '0'} บาท</span></div>
@@ -629,12 +1345,16 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      setAuthMode('piecework');
       const saved = loadRememberedLogin();
+      if (saved && saved.mode) {
+        setAuthMode(saved.mode);
+      }
       if (saved && saved.remember && saved.username && saved.password) {
         document.getElementById('loginUser').value = saved.username;
         document.getElementById('loginPass').value = saved.password;
         document.getElementById('rememberMe').checked = true;
-        performLogin(saved.username, saved.password, true, true);
+        performLogin(saved.username, saved.password, true, saved.mode || 'piecework', true);
       } else if (saved && saved.username) {
         document.getElementById('loginUser').value = saved.username;
       }
