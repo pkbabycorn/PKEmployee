@@ -258,6 +258,24 @@
       color: #92400E;
     }
 
+    .role-badge {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: var(--gold-light);
+      color: #92400E;
+      border: 1px solid var(--gold-primary);
+      font-weight: 700;
+      margin-left: 4px;
+    }
+
+    .role-badge.admin {
+      background: #FEF3C7;
+      color: #B45309;
+      border-color: #D97706;
+    }
+
     .btn-logout-sm {
       width: auto;
       padding: 6px 12px;
@@ -368,6 +386,117 @@
       font-size: 15.5px;
     }
 
+    /* Admin Grouped Employee Cards */
+    .admin-section {
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 2px dashed var(--gold-border);
+    }
+
+    .admin-section-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .admin-section-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: #92400E;
+    }
+
+    .btn-refresh-sm {
+      width: auto;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      border-radius: 10px;
+      box-shadow: none;
+    }
+
+    .emp-card {
+      background: #FFFDF7;
+      border: 1.5px solid var(--gold-primary);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.1);
+    }
+
+    .emp-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
+      padding: 10px 12px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+    }
+
+    .emp-card-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: #78350F;
+    }
+
+    .emp-card-total {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--success);
+      background: #FFFFFF;
+      padding: 3px 10px;
+      border-radius: 99px;
+    }
+
+    .emp-entry-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 4px;
+      border-bottom: 1px dashed #FCD34D;
+      font-size: 13.5px;
+    }
+
+    .emp-entry-row:last-child {
+      border-bottom: none;
+    }
+
+    .emp-entry-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .emp-entry-right {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .emp-entry-qty {
+      font-weight: 700;
+      color: #92400E;
+    }
+
+    .emp-entry-money {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--success);
+    }
+
+    .emp-card-footer {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1.5px solid var(--gold-border);
+      font-size: 13px;
+      font-weight: 700;
+      color: #92400E;
+    }
+
     /* Daily Salary Slip */
     .row {
       display: flex;
@@ -444,7 +573,7 @@
     .badge-ot { color: var(--success); font-weight: bold; white-space: nowrap; }
     .badge-deduct { color: var(--danger); font-weight: bold; white-space: nowrap; }
 
-    /* Modal (แจ้งเตือนทุกอย่างผ่าน Modal เสมอ) */
+    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -659,6 +788,15 @@
 
       <button type="button" id="btnSubmitPiecework" onclick="confirmPieceworkSubmit()">ส่งรายงาน</button>
     </div>
+
+    <!-- ส่วนแสดงรายการของทุกคนแยกเป็นคนละการ์ด (เฉพาะ role === 'admin') -->
+    <div class="admin-section" id="adminPieceworkSection" style="display:none;">
+      <div class="admin-section-top">
+        <h4 class="admin-section-title">รายการงานเหมาทั้งหมด (แยกตามคน)</h4>
+        <button type="button" class="btn-refresh-sm" onclick="refreshAdminReports()">รีเฟรช</button>
+      </div>
+      <div id="adminCardsContainer"></div>
+    </div>
   </div>
 
   <!-- หน้าแสดงสลิปเงินเดือน (รายวัน) -->
@@ -818,6 +956,8 @@
       document.getElementById('rememberMe').checked = false;
       document.getElementById('packSection').style.display = 'none';
       document.getElementById('packRowsContainer').innerHTML = '';
+      document.getElementById('adminPieceworkSection').style.display = 'none';
+      document.getElementById('adminCardsContainer').innerHTML = '';
       switchView('loginBox');
     }
 
@@ -857,7 +997,7 @@
         currentUserInfo = {
           user: res.user || username,
           nickname: res.nickname || '',
-          role: res.role || 'staff',
+          role: (res.role || 'staff').toLowerCase(),
           mode: mode
         };
 
@@ -988,18 +1128,25 @@
     }
 
     // ========================================================
-    // Piecework Flow
+    // Piecework Flow + Admin Cards
     // ========================================================
     async function openPieceworkPage() {
       switchView('pieceworkBox');
-      document.getElementById('pwTopUser').textContent = `ผู้ส่งงานเหมา: ${currentUserInfo.nickname}`;
+      const isAdmin = currentUserInfo.role === 'admin';
+      const badgeClass = isAdmin ? 'role-badge admin' : 'role-badge';
+      document.getElementById('pwTopUser').innerHTML = `ผู้ส่ง: ${currentUserInfo.nickname} <span class="${badgeClass}">${currentUserInfo.role}</span>`;
+
       document.getElementById('packSection').style.display = 'none';
       document.getElementById('packRowsContainer').innerHTML = '';
+      document.getElementById('adminPieceworkSection').style.display = isAdmin ? 'block' : 'none';
       updatePieceworkSummary();
 
       openModal({ type: 'loading', title: 'กำลังโหลดข้อมูล', message: 'กำลังดึงรายชื่อลูกค้าและรายการแพ๊ค...' });
       try {
-        const res = await callApi({ action: 'getPieceworkInitData' });
+        const res = await callApi({
+          action: 'getPieceworkInitData',
+          role: currentUserInfo.role
+        });
         closeModal();
         if (!res.success) {
           openModal({ type: 'error', title: 'โหลดข้อมูลไม่สำเร็จ', message: res.message });
@@ -1015,10 +1162,71 @@
           opt.textContent = c;
           sel.appendChild(opt);
         });
+
+        if (isAdmin) {
+          renderAdminGroupedCards(res.groupedReports || []);
+        }
       } catch (err) {
         closeModal();
         openModal({ type: 'error', title: 'เกิดข้อผิดพลาด', message: 'เชื่อมต่อระบบไม่ได้: ' + err.message });
       }
+    }
+
+    async function refreshAdminReports() {
+      if (!currentUserInfo || currentUserInfo.role !== 'admin') return;
+      openModal({ type: 'loading', title: 'กำลังรีเฟรช', message: 'กำลังดึงรายการงานเหมาของทุกคน...' });
+      try {
+        const res = await callApi({
+          action: 'getAllPieceworkReports',
+          role: currentUserInfo.role
+        });
+        closeModal();
+        if (res.success) {
+          renderAdminGroupedCards(res.groupedReports || []);
+        } else {
+          openModal({ type: 'error', title: 'ดึงข้อมูลไม่สำเร็จ', message: res.message });
+        }
+      } catch (err) {
+        closeModal();
+        openModal({ type: 'error', title: 'เกิดข้อผิดพลาด', message: 'เชื่อมต่อระบบไม่ได้: ' + err.message });
+      }
+    }
+
+    function renderAdminGroupedCards(groupedList) {
+      const container = document.getElementById('adminCardsContainer');
+      if (!groupedList || groupedList.length === 0) {
+        container.innerHTML = '<div class="detail-box" style="text-align:center;">ยังไม่มีข้อมูลในชีท dbเหมา</div>';
+        return;
+      }
+
+      container.innerHTML = groupedList.map(person => {
+        const rowsHtml = (person.entries || []).map(item => `
+          <div class="emp-entry-row">
+            <div>
+              <div><strong>${item.pack}</strong> • ${item.customer}</div>
+              <div class="emp-entry-sub">วันที่ ${item.date} (ราคา/หน่วย: ${item.unitPrice})</div>
+            </div>
+            <div class="emp-entry-right">
+              <div class="emp-entry-qty">${item.qty} แพ๊ค</div>
+              <div class="emp-entry-money">${Number(item.total || 0).toLocaleString('th-TH')} ฿</div>
+            </div>
+          </div>
+        `).join('');
+
+        return `
+          <div class="emp-card">
+            <div class="emp-card-header">
+              <span class="emp-card-name">${person.nickname}</span>
+              <span class="emp-card-total">${Number(person.totalMoney || 0).toLocaleString('th-TH')} บาท</span>
+            </div>
+            <div>${rowsHtml}</div>
+            <div class="emp-card-footer">
+              <span>รวมจำนวน: ${Number(person.totalQty || 0).toLocaleString('th-TH')} แพ๊ค (${person.entries.length} รายการ)</span>
+              <span>รวม: ${Number(person.totalMoney || 0).toLocaleString('th-TH')} ฿</span>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     function onCustomerChange() {
@@ -1184,6 +1392,10 @@
           document.getElementById('packSection').style.display = 'none';
           document.getElementById('packRowsContainer').innerHTML = '';
           updatePieceworkSummary();
+
+          if (currentUserInfo.role === 'admin' && res.groupedReports) {
+            renderAdminGroupedCards(res.groupedReports);
+          }
 
           openModal({
             type: 'success',
